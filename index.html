@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>受講生タイプ診断 | TIME</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* ── デザイントークン ── */
+    :root {
+      --navy:    #1A3F78;
+      --navy-hi: #1E5099;
+      --teal:    #1A9CB5;
+      --teal-hi: #22B8D0;
+      --gold:    #C4983A;
+      --gold-hi: #D4AE52;
+      --white:   #FFFFFF;
+      --bg:      #1E5099;
+      --border:  #D8DFE8;
+      --ink:     #0B1929;
+      --mid:     #253B54;
+      --muted:   #4A6580;
+    }
+
+    *, *::before, *::after {
+      margin: 0; padding: 0; box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans JP', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── スクリーン制御 ── */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    @media (min-width: 768px) {
+      body { background: var(--navy); }
+      .screen.active {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        padding: 48px 20px 80px;
+      }
+      #screen-top.active {
+        align-items: center;
+        padding: 40px 20px;
+      }
+      .shell {
+        width: 100%;
+        max-width: 520px;
+        border-radius: 6px;
+        overflow: hidden;
+        box-shadow: 0 32px 80px rgba(0, 0, 0, 0.5);
+      }
+    }
+    .shell { width: 100%; }
+
+    /* ════════════════════
+       TOP
+    ════════════════════ */
+    .top-wrap {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #1A3F78 0%, #1E5099 55%, #163A70 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 72px 40px 64px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .top-wrap::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .top-wrap::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--teal), var(--gold), transparent);
+      opacity: 0.6;
+    }
+    .top-glow-gold {
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 360px; height: 360px;
+      background: radial-gradient(circle, rgba(196,152,58,0.13) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .top-glow-teal {
+      position: absolute;
+      bottom: -60px; left: -60px;
+      width: 320px; height: 320px;
+      background: radial-gradient(circle, rgba(26,156,181,0.1) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .corner {
+      position: absolute;
+      width: 40px; height: 40px;
+      pointer-events: none;
+    }
+    .corner-tl { top: 24px; left: 24px;
+      border-top: 1.5px solid rgba(196,152,58,0.65);
+      border-left: 1.5px solid rgba(196,152,58,0.65); }
+    .corner-tr { top: 24px; right: 24px;
+      border-top: 1.5px solid rgba(196,152,58,0.65);
+      border-right: 1.5px solid rgba(196,152,58,0.65); }
+    .corner-bl { bottom: 24px; left: 24px;
+      border-bottom: 1.5px solid rgba(196,152,58,0.65);
+      border-left: 1.5px solid rgba(196,152,58,0.65); }
+    .corner-br { bottom: 24px; right: 24px;
+      border-bottom: 1.5px solid rgba(196,152,58,0.65);
+      border-right: 1.5px solid rgba(196,152,58,0.65); }
+    .corner-tl::after { content: ''; position: absolute;
+      top: 6px; left: 6px; width: 14px; height: 14px;
+      border-top: 1px solid rgba(196,152,58,0.3);
+      border-left: 1px solid rgba(196,152,58,0.3); }
+    .corner-tr::after { content: ''; position: absolute;
+      top: 6px; right: 6px; width: 14px; height: 14px;
+      border-top: 1px solid rgba(196,152,58,0.3);
+      border-right: 1px solid rgba(196,152,58,0.3); }
+    .corner-bl::after { content: ''; position: absolute;
+      bottom: 6px; left: 6px; width: 14px; height: 14px;
+      border-bottom: 1px solid rgba(196,152,58,0.3);
+      border-left: 1px solid rgba(196,152,58,0.3); }
+    .corner-br::after { content: ''; position: absolute;
+      bottom: 6px; right: 6px; width: 14px; height: 14px;
+      border-bottom: 1px solid rgba(196,152,58,0.3);
+      border-right: 1px solid rgba(196,152,58,0.3); }
+
+    .top-eyebrow, .top-logo, .top-rule, .top-h,
+    .top-p, .top-meta, .btn-start, .top-note {
+      position: relative;
+      z-index: 1;
+    }
+    .top-eyebrow {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: rgba(255, 255, 255, 0.88);
+      margin-bottom: 16px;
+    }
+    .top-logo {
+      font-size: clamp(30px, 8vw, 42px);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--white);
+      line-height: 1.2;
+      margin-bottom: 28px;
+    }
+    .top-rule {
+      width: 48px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.22);
+      margin: 0 auto 32px;
+    }
+    .top-h {
+      font-size: clamp(20px, 5vw, 26px);
+      font-weight: 500;
+      line-height: 1.75;
+      color: var(--white);
+      margin-bottom: 16px;
+    }
+    .top-p {
+      font-size: 16px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.95;
+      margin-bottom: 44px;
+    }
+    .top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      margin-bottom: 44px;
+    }
+    .top-meta-item { text-align: center; }
+    .top-meta-n {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .top-meta-l {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      color: rgba(255, 255, 255, 0.78);
+    }
+    .top-meta-sep {
+      width: 1px;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .btn-start {
+      display: block;
+      width: 100%;
+      max-width: 300px;
+      padding: 22px 24px;
+      background: linear-gradient(135deg, #B8882E 0%, #D4AA52 50%, #C49A3A 100%);
+      color: var(--white);
+      border: none;
+      border-radius: 3px;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s;
+      margin: 0 auto;
+      box-shadow: 0 4px 24px rgba(196, 152, 58, 0.35);
+    }
+    .btn-start:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 8px 32px rgba(196, 152, 58, 0.45); }
+    .btn-start:active { transform: translateY(0); opacity: 0.85; }
+    .top-note {
+      font-size: 13px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 20px;
+    }
+
+    /* ════════════════════
+       QUESTION
+    ════════════════════ */
+    .q-shell {
+      background-color: #FAFAF8;
+      background-image:
+        radial-gradient(circle at 93% 5%,  rgba(196,152,58,0.09)  0%, transparent 42%),
+        radial-gradient(circle at 7%  95%, rgba(26,156,181,0.08)  0%, transparent 42%),
+        linear-gradient(rgba(30,80,153,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30,80,153,0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      min-height: 100vh;
+    }
+    .q-header {
+      background: linear-gradient(180deg, #1A3F78 0%, #1E5099 100%);
+      border-top: 3px solid var(--teal);
+      padding: 18px 28px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .q-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+    .q-step {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .q-pct {
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.82);
+    }
+    .q-track {
+      height: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .q-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), var(--teal-hi));
+      border-radius: 5px;
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 8px rgba(26, 156, 181, 0.5);
+    }
+    .q-body { padding: 48px 28px 72px; position: relative; overflow: hidden; }
+    @media (min-width: 768px) { .q-body { padding: 56px 44px 80px; } }
+    .q-deco-num {
+      position: absolute;
+      right: -8px; top: -10px;
+      font-size: clamp(110px, 28vw, 160px);
+      font-weight: 700;
+      color: rgba(15, 39, 68, 0.055);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .q-num {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .q-text {
+      font-size: clamp(22px, 5.5vw, 30px);
+      font-weight: 700;
+      line-height: 1.7;
+      color: var(--ink);
+      margin-bottom: 44px;
+      white-space: pre-line;
+    }
+    .choices { display: flex; flex-direction: column; gap: 8px; }
+    .choice {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+      min-height: 78px;
+    }
+    .choice:hover {
+      border-color: var(--teal);
+      box-shadow: inset 3px 0 0 var(--teal);
+      background: #F0FAFE;
+    }
+    .choice:active { background: #E0F5FA; }
+    .ch-lbl {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 58px;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      border-right: 1px solid var(--border);
+      transition: background 0.18s, color 0.18s, border-color 0.18s;
+    }
+    .choice:hover .ch-lbl {
+      background: var(--teal);
+      color: var(--white);
+      border-right-color: var(--teal);
+    }
+    .ch-txt {
+      padding: 18px 20px;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--mid);
+      display: flex;
+      align-items: center;
+      flex: 1;
+      transition: color 0.18s;
+    }
+    .choice:hover .ch-txt { color: var(--ink); }
+    @keyframes qFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .q-anim { animation: qFade 0.28s ease-out; }
+
+    /* ════════════════════
+       RESULT
+    ════════════════════ */
+    .r-shell {
+      background-color: #FAFAF8;
+      background-image:
+        radial-gradient(circle at 93% 5%,  rgba(196,152,58,0.09)  0%, transparent 42%),
+        radial-gradient(circle at 7%  95%, rgba(26,156,181,0.08)  0%, transparent 42%),
+        linear-gradient(rgba(30,80,153,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30,80,153,0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      min-height: 100vh;
+    }
+    .r-hero {
+      background: linear-gradient(160deg, #1A3F78 0%, #1E5099 60%, #163A70 100%);
+      padding: 60px 32px 56px;
+      text-align: center;
+      position: relative;
+    }
+    .r-hero::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--teal), var(--gold), transparent);
+    }
+    .r-badge {
+      display: inline-block;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      padding: 5px 16px;
+      border-radius: 2px;
+      margin-bottom: 16px;
+      box-shadow: 0 0 12px rgba(196, 152, 58, 0.2);
+    }
+    .r-type-num {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      color: rgba(255, 255, 255, 0.58);
+      margin-bottom: 12px;
+    }
+    .r-sub {
+      font-size: 17px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.9);
+      letter-spacing: 0.1em;
+      margin-bottom: 14px;
+    }
+    .r-type {
+      font-size: clamp(32px, 8vw, 44px);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.2;
+      margin-bottom: 28px;
+    }
+    .r-rule {
+      width: 56px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.25);
+      margin: 0 auto 24px;
+    }
+    .r-hl {
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 2.1;
+      color: rgba(255, 255, 255, 0.92);
+      white-space: pre-line;
+    }
+
+    .r-body { padding: 48px 28px 64px; }
+    @media (min-width: 768px) { .r-body { padding: 52px 44px 72px; } }
+
+    .r-sec { margin-bottom: 40px; }
+    .r-sec-lbl {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--teal);
+      border-left: 2px solid var(--gold);
+      padding-left: 12px;
+      margin-bottom: 16px;
+    }
+    .r-txt {
+      font-size: 18px;
+      line-height: 2.1;
+      color: var(--mid);
+    }
+
+    /* TIMEとの相性カード（紺背景） */
+    .compat-card {
+      background: var(--navy);
+      border-radius: 6px;
+      padding: 28px 24px;
+      margin-bottom: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .compat-card::after {
+      content: 'TIME';
+      position: absolute;
+      bottom: -14px; right: -2px;
+      font-size: 76px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: rgba(255, 255, 255, 0.05);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+    .compat-ttl {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: rgba(255, 255, 255, 0.88);
+      margin-bottom: 16px;
+    }
+    .compat-txt {
+      font-size: 18px;
+      line-height: 2.1;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    /* 学習の進め方カード */
+    .advice-card {
+      background: rgba(26, 156, 181, 0.07);
+      border-left: 3px solid var(--teal);
+      border-radius: 0 4px 4px 0;
+      padding: 20px 22px;
+      font-size: 18px;
+      line-height: 2.1;
+      color: var(--mid);
+    }
+
+    .r-closing {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+      line-height: 1.75;
+      margin-top: 40px;
+      margin-bottom: 32px;
+    }
+
+    .btn-retry {
+      display: block;
+      width: 100%;
+      background: none;
+      border: 1px solid var(--border);
+      padding: 18px;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--muted);
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      transition: color 0.2s, border-color 0.2s;
+      border-radius: 3px;
+    }
+    .btn-retry:hover { color: var(--mid); border-color: var(--teal); }
+
+    @keyframes screenFade {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    .screen.active .shell,
+    .screen.active .top-wrap,
+    .screen.active .q-shell,
+    .screen.active .r-shell {
+      animation: screenFade 0.3s ease-out;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════ TOP ════ -->
+<div id="screen-top" class="screen active">
+  <div class="shell">
+    <div class="top-wrap">
+      <div class="top-glow-gold" aria-hidden="true"></div>
+      <div class="top-glow-teal" aria-hidden="true"></div>
+      <div class="corner corner-tl" aria-hidden="true"></div>
+      <div class="corner corner-tr" aria-hidden="true"></div>
+      <div class="corner corner-bl" aria-hidden="true"></div>
+      <div class="corner corner-br" aria-hidden="true"></div>
+      <div class="top-eyebrow">投資スクールTIME</div>
+      <div class="top-logo">TIME投資タイプ診断</div>
+      <div class="top-rule"></div>
+      <div class="top-h">あなたの学習タイプを<br>10問で診断します</div>
+      <div class="top-p">質問に答えるだけで、あなたの性格・学習スタイル・<br>TIMEとの相性がわかります。</div>
+      <div class="top-meta">
+        <div class="top-meta-item">
+          <div class="top-meta-n">10問</div>
+          <div class="top-meta-l">QUESTIONS</div>
+        </div>
+        <div class="top-meta-sep"></div>
+        <div class="top-meta-item">
+          <div class="top-meta-n">約2分</div>
+          <div class="top-meta-l">MINUTES</div>
+        </div>
+      </div>
+      <button class="btn-start" onclick="startQuiz()">診断をはじめる &nbsp;→</button>
+      <div class="top-note">※ 個人情報の入力は不要です</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ QUESTION ════ -->
+<div id="screen-question" class="screen">
+  <div class="shell q-shell">
+    <div class="q-header">
+      <div class="q-header-row">
+        <span class="q-step" id="q-step">Q1 / 10</span>
+        <span class="q-pct" id="q-pct">0%</span>
+      </div>
+      <div class="q-track">
+        <div class="q-fill" id="q-fill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="q-body">
+      <div class="q-deco-num" id="q-deco" aria-hidden="true">01</div>
+      <div class="q-num q-anim" id="q-label">QUESTION 01</div>
+      <div class="q-text q-anim" id="q-text"></div>
+      <div class="choices q-anim" id="q-choices"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ RESULT ════ -->
+<div id="screen-result" class="screen">
+  <div class="shell r-shell">
+    <div class="r-hero">
+      <div class="r-badge">診断結果</div>
+      <div class="r-type-num" id="r-num"></div>
+      <div class="r-sub">あなたのタイプは</div>
+      <div class="r-type" id="r-type"></div>
+      <div class="r-rule"></div>
+      <div class="r-hl" id="r-tagline"></div>
+    </div>
+    <div class="r-body">
+      <div class="r-sec">
+        <div class="r-sec-lbl">性格タイプ</div>
+        <div class="r-txt" id="r-personality"></div>
+      </div>
+      <div class="compat-card">
+        <div class="compat-ttl">TIMEとの相性</div>
+        <div class="compat-txt" id="r-compatibility"></div>
+      </div>
+      <div class="r-sec">
+        <div class="r-sec-lbl">学習の進め方</div>
+        <div class="advice-card" id="r-advice"></div>
+      </div>
+      <div class="r-closing" id="r-closing"></div>
+      <button class="btn-retry" onclick="retryQuiz()">もう一度診断する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── 質問データ（A=1点, B=2点, C=3点, D=4点） ── */
+const Qs = [
+  {
+    text: "新しい相場の手法を学ぶとき、\nどのように進めますか？",
+    opts: [
+      "まず理論や仕組みを徹底的に理解してから実践に移る",
+      "基本を押さえてから、少しずつ実践しながら理解を深める",
+      "仲間や先輩の方法を参考にして、自分に合わせていく",
+      "まずやってみて、経験の中から学んでいく"
+    ]
+  },
+  {
+    text: "トレードでうまくいかなかったとき、\nどうしますか？",
+    opts: [
+      "記録を見返して、原因を徹底的に分析する",
+      "少し間を置いて冷静になり、一人で振り返る",
+      "仲間や先輩に相談して、アドバイスをもらう",
+      "次のチャンスをすぐに探して、行動する"
+    ]
+  },
+  {
+    text: "学習のモチベーションが\n一番上がるのはどんなときですか？",
+    opts: [
+      "理論が腑に落ちて「なぜそうなるか」がわかったとき",
+      "少しでも自分の成長を感じられたとき",
+      "仲間と一緒に学んで、刺激をもらえたとき",
+      "実際のトレードで成果が出たとき"
+    ]
+  },
+  {
+    text: "リスク管理に、\nどう取り組んでいますか？",
+    opts: [
+      "損切りラインや資金配分を毎回きっちり計算している",
+      "決めたルールに従って、着実に判断している",
+      "仲間や先輩のやり方を参考にしながら対応している",
+      "経験と感覚を信じて、その場で判断することが多い"
+    ]
+  },
+  {
+    text: "TIMEで今一番力を入れたいのは\nどれですか？",
+    opts: [
+      "チャート分析や相場の理論をより深く理解すること",
+      "安定したトレードのための習慣とルールをつくること",
+      "コミュニティをもっと活用して仲間から学ぶこと",
+      "実際のトレードをどんどん重ねて、経験を積むこと"
+    ]
+  },
+  {
+    text: "学習の成果を、\nどんな基準で確認していますか？",
+    opts: [
+      "知識の正確さや理論の理解度で確認している",
+      "トレードの安定感や損益のバランスで確認している",
+      "仲間との意見交換やアドバイスをもとに確認している",
+      "利益の数字やパフォーマンスの結果で確認している"
+    ]
+  },
+  {
+    text: "TIMEのコミュニティを、\nどのように活用したいですか？",
+    opts: [
+      "相場情報や分析の参考として活用したい",
+      "わからないことをいつでも聞ける安心感として活用したい",
+      "仲間と切磋琢磨して一緒に成長する場として活用したい",
+      "成功者のマインドや思考法を吸収する場として活用したい"
+    ]
+  },
+  {
+    text: "学習の記録（トレード日誌など）に、\nどう取り組んでいますか？",
+    opts: [
+      "毎回詳細に記録して、後からしっかり分析している",
+      "気づいたことや重要なポイントをメモしている",
+      "仲間の記録や共有を参考にしていることが多い",
+      "記録より実践を重視して、感覚で覚えていくタイプ"
+    ]
+  },
+  {
+    text: "相場を見るとき、\n今一番意識していることは何ですか？",
+    opts: [
+      "チャートや数字の細かい動きを丁寧に分析すること",
+      "全体のトレンドや相場の大きな流れを把握すること",
+      "仲間から学んだポイントや過去の経験を活かすこと",
+      "自分の直感や感覚を信じて判断すること"
+    ]
+  },
+  {
+    text: "TIMEの学習を通じて、\n最も手に入れたいものは何ですか？",
+    opts: [
+      "投資の知識と理論を完全に自分のものにすること",
+      "毎月安定した副収入を着実に作ること",
+      "同じ目標を持つ仲間と一緒に成長すること",
+      "本気でトレードに取り組み、大きな成果を出すこと"
+    ]
+  }
+];
+
+/* ── 5タイプの結果データ（スコア10〜40点、5段階に均等分割） ── */
+const TYPES = [
+  {
+    min: 10, max: 16,
+    num: 'TYPE 1 / 5',
+    type: 'じっくり分析型',
+    tagline: '徹底的に理解することが、\nあなたの最強の武器です。',
+    personality: '「なぜそうなるのか」を追求し続ける分析力が、あなたの最大の強みです。感情に流されず、理論と根拠をもとに判断できる。わからないことをそのまま放置しない粘り強さがあり、一度理解したことは確実に自分のものにできます。TIMEで学べば学ぶほど、その分析力はさらに鋭くなっていきます。',
+    compatibility: 'TIMEの体系的な学習プログラムは、あなたの分析力を最大限に伸ばす環境です。知識が深まるほど相場の読みの精度が上がり、根拠のあるトレードができるようになっていきます。あなたのような「深く学べる人」こそが、TIMEで着実に成果を積み上げていくタイプです。',
+    advice: 'トレード記録をつけて、毎回の判断を言語化する習慣が成長を加速させます。「なぜそうなるか」を追求する姿勢を、ぜひTIMEの学習でも徹底してください。分析力が磨かれるほど、トレードの精度は確実に上がっていきます。',
+    closing: '知識の深さが、あなたの最大の武器です。'
+  },
+  {
+    min: 17, max: 22,
+    num: 'TYPE 2 / 5',
+    type: 'コツコツ積み上げ型',
+    tagline: 'コツコツ続けられる人が、\n最後に大きな成果を手にします。',
+    personality: '焦らず、着実に積み上げていける安定感があなたの最大の武器です。ムラなく継続できる力は、投資の世界で最も大切な資質のひとつ。自分のペースを守りながら確実に前進していけるその堅実さが、長期的に大きな成果につながります。',
+    compatibility: '継続力こそが、TIMEで成果を出す人の共通点です。あなたの着実な学び方は、TIMEのカリキュラムと完璧に合っています。焦らず積み重ねた知識とスキルが、気づけば大きな差となって現れてきます。',
+    advice: '毎日少しずつでも学ぶ習慣を守ることが、最強の戦略です。焦らず、他の人と比べず、昨日の自分より少し前進することだけを意識してください。その積み重ねが、必ず大きな成果につながります。',
+    closing: '継続こそが、最強の戦略です。'
+  },
+  {
+    min: 23, max: 28,
+    num: 'TYPE 3 / 5',
+    type: 'バランス思考型',
+    tagline: '理論と感覚の両方を使いこなせる、\nTIMEの万能タイプです。',
+    personality: '論理的な思考と柔軟な対応力の両方を持つバランス型。一つのやり方に固執せず、状況に応じて最適な判断ができます。分析もできる、実践もできる、講師の教えを素直に吸収できる。どんな相場の局面でも対応できる幅広さが、あなたの大きな強みです。',
+    compatibility: 'TIMEでは理論も実践も、Mr. Hiltonやスタッフへの質問も、すべてを活用できる環境があります。あなたの柔軟な対応力は、TIMEのあらゆるリソースを最大限に引き出せる強さです。Mr. Hiltonの教えを吸収しながら、理論でも実践でも補強していく。そのバランスが、あなたを着実に成長させます。',
+    advice: '理論の学習と実際のトレードを交互に繰り返すことが、あなたの強みを最大化する方法です。わからないことはMr. Hiltonやスタッフに積極的に質問しながら、自分の視野をどんどん広げていきましょう。',
+    closing: '柔軟さが、あなたの一番の強みです。'
+  },
+  {
+    min: 29, max: 34,
+    num: 'TYPE 4 / 5',
+    type: '柔軟行動型',
+    tagline: '素直に学び、すぐ動ける。\nTIMEのサポートが最大限に活きるタイプです。',
+    personality: '素直に学び、すぐに行動に移せる柔軟さがあなたの最大の強みです。一人で抱え込まず、わからないことを積極的に聞きながら前に進んでいける。教えを自分のやり方にうまく取り込んでいける吸収力が、あなたを着実に成長させます。',
+    compatibility: 'Mr. HiltonやTIMEスタッフのサポートは、あなたにとって最大の武器です。疑問をそのままにせず質問しながら進んでいけるあなたのスタイルは、TIMEの指導体制と完璧に合っています。サポートを使い倒すことで、一人では到達できないレベルに早く達することができます。',
+    advice: 'Mr. Hiltonやスタッフへの質問を積極的に活用しましょう。気になったことはすぐに聞く習慣が、あなたの成長を最も加速させます。教えてもらったことをすぐ実践に移すスピードが、あなたの一番の武器です。',
+    closing: 'Mr. Hiltonのサポートを使い倒すことが、あなたの最速の成長につながります。'
+  },
+  {
+    min: 35, max: 40,
+    num: 'TYPE 5 / 5',
+    type: 'ガッツリ実践型',
+    tagline: 'その情熱と行動力が、\nTIMEで最も輝けるタイプの証拠です。',
+    personality: 'エネルギーと行動力が圧倒的で、周りを自然と引っ張るリーダー気質。大きな目標に向かってまっすぐ突き進む力があり、失敗を恐れず次に活かせる強さがある。そのポジティブなエネルギーとTIMEの学習環境が組み合わさったとき、あなたは最大限に輝きます。',
+    compatibility: 'TIMEで成果を出している人たちの共通点は、あなたが持っているその情熱そのものです。本気で相場と向き合える姿勢、高い目標を持ち続ける力。TIMEはあなたのような人と一緒に走りたいと思っています。',
+    advice: '大きな目標を持ち続けながら、定期的に振り返りの時間をつくりましょう。行動力に記録と分析を組み合わせることで、情熱がさらに精度の高い成果へと変わっていきます。',
+    closing: '情熱こそが、最大の武器です。今すぐ動き続けましょう。'
+  }
+];
+
+let qi = 0, score = 0;
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top: 0, behavior: 'instant'});
+}
+
+function startQuiz() {
+  qi = 0;
+  score = 0;
+  show('screen-question');
+  render();
+}
+
+function render() {
+  const q = Qs[qi], n = qi + 1, pct = Math.round(qi / Qs.length * 100);
+  document.getElementById('q-step').textContent = `Q${n} / ${Qs.length}`;
+  document.getElementById('q-pct').textContent = `${pct}%`;
+  document.getElementById('q-fill').style.width = `${pct}%`;
+  document.getElementById('q-label').textContent = `QUESTION ${String(n).padStart(2, '0')}`;
+  document.getElementById('q-deco').textContent = String(n).padStart(2, '0');
+  document.getElementById('q-text').textContent = q.text;
+
+  ['q-label', 'q-text', 'q-choices'].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('q-anim');
+    void el.offsetWidth;
+    el.classList.add('q-anim');
+  });
+
+  const el = document.getElementById('q-choices');
+  el.innerHTML = '';
+  const lbls = ['A', 'B', 'C', 'D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice';
+    btn.innerHTML = `<span class="ch-lbl">${lbls[i]}</span><span class="ch-txt">${opt}</span>`;
+    btn.onclick = () => answer(i);
+    el.appendChild(btn);
+  });
+}
+
+function answer(i) {
+  score += (i + 1); /* A=1点, B=2点, C=3点, D=4点 */
+  qi++;
+  if (qi >= Qs.length) result();
+  else render();
+}
+
+function result() {
+  const t = TYPES.find(t => score >= t.min && score <= t.max);
+  document.getElementById('r-num').textContent = t.num;
+  document.getElementById('r-type').textContent = t.type;
+  document.getElementById('r-tagline').textContent = t.tagline;
+  document.getElementById('r-personality').textContent = t.personality;
+  document.getElementById('r-compatibility').textContent = t.compatibility;
+  document.getElementById('r-advice').textContent = t.advice;
+  document.getElementById('r-closing').textContent = t.closing;
+  show('screen-result');
+}
+
+function retryQuiz() {
+  show('screen-top');
+}
+</script>
+</body>
+</html>

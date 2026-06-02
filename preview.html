@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5タイプ プレビュー | TIME投資タイプ診断</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:    #1A3F78;
+      --navy-hi: #1E5099;
+      --teal:    #1A9CB5;
+      --teal-hi: #22B8D0;
+      --gold:    #C4983A;
+      --white:   #FFFFFF;
+      --border:  #D8DFE8;
+      --ink:     #0B1929;
+      --mid:     #253B54;
+      --muted:   #4A6580;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-size: 16px; }
+    body {
+      font-family: 'Noto Sans JP', -apple-system, sans-serif;
+      background: #F0F3F8;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      padding: 40px 20px 80px;
+    }
+
+    /* ページヘッダー */
+    .page-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .page-header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .page-header p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* カードラッパー */
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* 1枚のカード */
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    }
+
+    /* ヒーロー（紺背景） */
+    .hero {
+      background: linear-gradient(160deg, #1A3F78 0%, #1E5099 60%, #163A70 100%);
+      padding: 40px 28px 36px;
+      text-align: center;
+      position: relative;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--teal), var(--gold), transparent);
+    }
+    .hero-badge {
+      display: inline-block;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      padding: 4px 14px;
+      border-radius: 2px;
+      margin-bottom: 12px;
+    }
+    .hero-num {
+      font-size: 12px;
+      color: rgba(255,255,255,0.55);
+      letter-spacing: 0.18em;
+      margin-bottom: 10px;
+    }
+    .hero-sub {
+      font-size: 14px;
+      color: rgba(255,255,255,0.88);
+      margin-bottom: 10px;
+    }
+    .hero-type {
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+    .hero-rule {
+      width: 40px; height: 1px;
+      background: rgba(255,255,255,0.25);
+      margin: 0 auto 16px;
+    }
+    .hero-tagline {
+      font-size: 15px;
+      line-height: 1.9;
+      color: rgba(255,255,255,0.92);
+      white-space: pre-line;
+    }
+
+    /* ボディ */
+    .body { padding: 32px 28px 36px; }
+
+    .sec { margin-bottom: 28px; }
+    .sec-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--teal);
+      border-left: 2px solid var(--gold);
+      padding-left: 10px;
+      margin-bottom: 12px;
+    }
+    .sec-txt {
+      font-size: 15px;
+      line-height: 2.0;
+      color: var(--mid);
+    }
+
+    /* TIMEとの相性カード */
+    .compat-card {
+      background: var(--navy);
+      border-radius: 5px;
+      padding: 20px 18px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .compat-card::after {
+      content: 'TIME';
+      position: absolute;
+      bottom: -10px; right: 0;
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: rgba(255,255,255,0.05);
+      line-height: 1;
+      pointer-events: none;
+    }
+    .compat-ttl {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: rgba(255,255,255,0.88);
+      margin-bottom: 12px;
+    }
+    .compat-txt {
+      font-size: 15px;
+      line-height: 2.0;
+      color: rgba(255,255,255,0.88);
+    }
+
+    /* 学習アドバイス */
+    .advice-card {
+      background: rgba(26,156,181,0.07);
+      border-left: 3px solid var(--teal);
+      border-radius: 0 4px 4px 0;
+      padding: 16px 18px;
+      font-size: 15px;
+      line-height: 2.0;
+      color: var(--mid);
+    }
+
+    .closing {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+      margin-top: 24px;
+    }
+
+    /* 本番ページへのリンク */
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 48px;
+      font-size: 14px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .back-link:hover { color: var(--navy); }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>TIME投資タイプ診断 — 5タイプ プレビュー</h1>
+  <p>各タイプの診断結果をまとめて確認できます</p>
+</div>
+
+<div class="cards">
+
+  <!-- TYPE 1 -->
+  <div class="card">
+    <div class="hero">
+      <div class="hero-badge">診断結果</div>
+      <div class="hero-num">TYPE 1 / 5</div>
+      <div class="hero-sub">あなたのタイプは</div>
+      <div class="hero-type">じっくり分析型</div>
+      <div class="hero-rule"></div>
+      <div class="hero-tagline">徹底的に理解することが、
+あなたの最強の武器です。</div>
+    </div>
+    <div class="body">
+      <div class="sec">
+        <div class="sec-lbl">性格タイプ</div>
+        <div class="sec-txt">「なぜそうなるのか」を追求し続ける分析力が、あなたの最大の強みです。感情に流されず、理論と根拠をもとに判断できる。わからないことをそのまま放置しない粘り強さがあり、一度理解したことは確実に自分のものにできます。TIMEで学べば学ぶほど、その分析力はさらに鋭くなっていきます。</div>
+      </div>
+      <div class="compat-card">
+        <div class="compat-ttl">TIMEとの相性</div>
+        <div class="compat-txt">TIMEの体系的な学習プログラムは、あなたの分析力を最大限に伸ばす環境です。知識が深まるほど相場の読みの精度が上がり、根拠のあるトレードができるようになっていきます。あなたのような「深く学べる人」こそが、TIMEで着実に成果を積み上げていくタイプです。</div>
+      </div>
+      <div class="sec">
+        <div class="sec-lbl">学習の進め方</div>
+        <div class="advice-card">トレード記録をつけて、毎回の判断を言語化する習慣が成長を加速させます。「なぜそうなるか」を追求する姿勢を、ぜひTIMEの学習でも徹底してください。分析力が磨かれるほど、トレードの精度は確実に上がっていきます。</div>
+      </div>
+      <div class="closing">知識の深さが、あなたの最大の武器です。</div>
+    </div>
+  </div>
+
+  <!-- TYPE 2 -->
+  <div class="card">
+    <div class="hero">
+      <div class="hero-badge">診断結果</div>
+      <div class="hero-num">TYPE 2 / 5</div>
+      <div class="hero-sub">あなたのタイプは</div>
+      <div class="hero-type">コツコツ積み上げ型</div>
+      <div class="hero-rule"></div>
+      <div class="hero-tagline">コツコツ続けられる人が、
+最後に大きな成果を手にします。</div>
+    </div>
+    <div class="body">
+      <div class="sec">
+        <div class="sec-lbl">性格タイプ</div>
+        <div class="sec-txt">焦らず、着実に積み上げていける安定感があなたの最大の武器です。ムラなく継続できる力は、投資の世界で最も大切な資質のひとつ。自分のペースを守りながら確実に前進していけるその堅実さが、長期的に大きな成果につながります。</div>
+      </div>
+      <div class="compat-card">
+        <div class="compat-ttl">TIMEとの相性</div>
+        <div class="compat-txt">継続力こそが、TIMEで成果を出す人の共通点です。あなたの着実な学び方は、TIMEのカリキュラムと完璧に合っています。焦らず積み重ねた知識とスキルが、気づけば大きな差となって現れてきます。</div>
+      </div>
+      <div class="sec">
+        <div class="sec-lbl">学習の進め方</div>
+        <div class="advice-card">毎日少しずつでも学ぶ習慣を守ることが、最強の戦略です。焦らず、他の人と比べず、昨日の自分より少し前進することだけを意識してください。その積み重ねが、必ず大きな成果につながります。</div>
+      </div>
+      <div class="closing">継続こそが、最強の戦略です。</div>
+    </div>
+  </div>
+
+  <!-- TYPE 3 -->
+  <div class="card">
+    <div class="hero">
+      <div class="hero-badge">診断結果</div>
+      <div class="hero-num">TYPE 3 / 5</div>
+      <div class="hero-sub">あなたのタイプは</div>
+      <div class="hero-type">バランス思考型</div>
+      <div class="hero-rule"></div>
+      <div class="hero-tagline">理論と感覚の両方を使いこなせる、
+TIMEの万能タイプです。</div>
+    </div>
+    <div class="body">
+      <div class="sec">
+        <div class="sec-lbl">性格タイプ</div>
+        <div class="sec-txt">論理的な思考と柔軟な対応力の両方を持つバランス型。一つのやり方に固執せず、状況に応じて最適な判断ができます。分析もできる、実践もできる、講師の教えを素直に吸収できる。どんな相場の局面でも対応できる幅広さが、あなたの大きな強みです。</div>
+      </div>
+      <div class="compat-card">
+        <div class="compat-ttl">TIMEとの相性</div>
+        <div class="compat-txt">TIMEでは理論も実践も、Mr. Hiltonやスタッフへの質問も、すべてを活用できる環境があります。あなたの柔軟な対応力は、TIMEのあらゆるリソースを最大限に引き出せる強さです。Mr. Hiltonの教えを吸収しながら、理論でも実践でも補強していく。そのバランスが、あなたを着実に成長させます。</div>
+      </div>
+      <div class="sec">
+        <div class="sec-lbl">学習の進め方</div>
+        <div class="advice-card">理論の学習と実際のトレードを交互に繰り返すことが、あなたの強みを最大化する方法です。わからないことはMr. Hiltonやスタッフに積極的に質問しながら、自分の視野をどんどん広げていきましょう。</div>
+      </div>
+      <div class="closing">柔軟さが、あなたの一番の強みです。</div>
+    </div>
+  </div>
+
+  <!-- TYPE 4 -->
+  <div class="card">
+    <div class="hero">
+      <div class="hero-badge">診断結果</div>
+      <div class="hero-num">TYPE 4 / 5</div>
+      <div class="hero-sub">あなたのタイプは</div>
+      <div class="hero-type">柔軟行動型</div>
+      <div class="hero-rule"></div>
+      <div class="hero-tagline">素直に学び、すぐ動ける。
+TIMEのサポートが最大限に活きるタイプです。</div>
+    </div>
+    <div class="body">
+      <div class="sec">
+        <div class="sec-lbl">性格タイプ</div>
+        <div class="sec-txt">素直に学び、すぐに行動に移せる柔軟さがあなたの最大の強みです。一人で抱え込まず、わからないことを積極的に聞きながら前に進んでいける。教えを自分のやり方にうまく取り込んでいける吸収力が、あなたを着実に成長させます。</div>
+      </div>
+      <div class="compat-card">
+        <div class="compat-ttl">TIMEとの相性</div>
+        <div class="compat-txt">Mr. HiltonやTIMEスタッフのサポートは、あなたにとって最大の武器です。疑問をそのままにせず質問しながら進んでいけるあなたのスタイルは、TIMEの指導体制と完璧に合っています。サポートを使い倒すことで、一人では到達できないレベルに早く達することができます。</div>
+      </div>
+      <div class="sec">
+        <div class="sec-lbl">学習の進め方</div>
+        <div class="advice-card">Mr. Hiltonやスタッフへの質問を積極的に活用しましょう。気になったことはすぐに聞く習慣が、あなたの成長を最も加速させます。教えてもらったことをすぐ実践に移すスピードが、あなたの一番の武器です。</div>
+      </div>
+      <div class="closing">Mr. Hiltonのサポートを使い倒すことが、あなたの最速の成長につながります。</div>
+    </div>
+  </div>
+
+  <!-- TYPE 5 -->
+  <div class="card">
+    <div class="hero">
+      <div class="hero-badge">診断結果</div>
+      <div class="hero-num">TYPE 5 / 5</div>
+      <div class="hero-sub">あなたのタイプは</div>
+      <div class="hero-type">ガッツリ実践型</div>
+      <div class="hero-rule"></div>
+      <div class="hero-tagline">その情熱と行動力が、
+TIMEで最も輝けるタイプの証拠です。</div>
+    </div>
+    <div class="body">
+      <div class="sec">
+        <div class="sec-lbl">性格タイプ</div>
+        <div class="sec-txt">エネルギーと行動力が圧倒的で、周りを自然と引っ張るリーダー気質。大きな目標に向かってまっすぐ突き進む力があり、失敗を恐れず次に活かせる強さがある。そのポジティブなエネルギーとTIMEの学習環境が組み合わさったとき、あなたは最大限に輝きます。</div>
+      </div>
+      <div class="compat-card">
+        <div class="compat-ttl">TIMEとの相性</div>
+        <div class="compat-txt">TIMEで成果を出している人たちの共通点は、あなたが持っているその情熱そのものです。本気で相場と向き合える姿勢、高い目標を持ち続ける力。TIMEはあなたのような人と一緒に走りたいと思っています。</div>
+      </div>
+      <div class="sec">
+        <div class="sec-lbl">学習の進め方</div>
+        <div class="advice-card">大きな目標を持ち続けながら、定期的に振り返りの時間をつくりましょう。行動力に記録と分析を組み合わせることで、情熱がさらに精度の高い成果へと変わっていきます。</div>
+      </div>
+      <div class="closing">情熱こそが、最大の武器です。今すぐ動き続けましょう。</div>
+    </div>
+  </div>
+
+</div>
+
+<a class="back-link" href="index.html">← 診断ツール本体に戻る</a>
+
+</body>
+</html>
